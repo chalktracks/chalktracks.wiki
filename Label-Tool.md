@@ -1,0 +1,77 @@
+# Label tool
+
+A web interface for labelling images containing chalk lines.
+
+https://github.com/user-attachments/assets/9c7b821c-f266-4acc-9cbd-2b938dd8f299
+
+**Video:** demo of the workflow for manually labelling chalk lines with label tool.
+
+Consists of an html page [label_tool.html](https://github.com/chalktracks/chalktracks/blob/main/chalk/label_tool/static/label_tool.html) served by a simple flask app [label_tool.py](https://github.com/chalktracks/chalktracks/blob/main/chalk/label_tool/label_tool.py).
+
+The user can quickly draw chalk line labels directly on top of the source image with a touch screen interface.
+
+## Motivation
+
+Existing labelling interfaces for segmentation tasks generally require the user to click points to build a bounding polygon of the region of interest. For chalk line segmentation this is quite tedious, and given that I am specifically interested in lines, I felt it would be easier to just draw the line on top of the source image with a touch screen interface and a stylus pen. 
+
+Hence label tool was created!
+
+## Why not autolabel?
+
+Modern foundation models like [SAM 2](https://ai.meta.com/sam2/) are capable of quickly labelling large datasets based on only a text prompt. This allows for workflows like [Roboflow's autodistill](https://blog.roboflow.com/autodistill/), which uses a larger promptable model to produce training data, and uses this data to train a smaller model more suited for running on edge compute.
+
+I found these models often produce impressive segmentations, but still frequently mis-label images, requiring manual correction (falling back to specifying polygons with manual point+click interfaces). 
+
+For example, here's a good segmentation from a two stage [Florence2 + SAM 2 pipleline](https://huggingface.co/spaces/SkalskiP/florence-sam):
+
+![chalk_line_2_montage](https://github.com/user-attachments/assets/5f82f768-137a-46a3-b758-218200a26972)
+
+And here's a segmentation failure from the same model:
+![chalk_line_fail_montage](https://github.com/user-attachments/assets/29498a93-13b0-4ff0-ab64-c19eb883cabf)
+
+In this case the model has segmented the car instead of the chalk line - this would require manual correction.
+
+Rather than setting up a pipeline for autolabelling, and then an additional step for manual correction, I've gone with this tool, with which I was able to label 1000 images in a couple hours. A bit more work but more straight-forward and less chance for erroneous labels to make it into the training dataset.
+
+
+## Workflow
+
+The process for labelling a dataset with label_tool is as follows:
+
+1) Copy the images to be labelled into a source directory. I use `~/tmp/label_tool/source_images` as a working directory for this task.
+
+1) Create a directory to use as the output directory. Here I'll use `~/tmp/label_tool/outputs`.
+
+1) Run label tool specifying input and output directories:
+
+    ```python -m chalk.label_tool --source_image_dir ~/tmp/label_tool/source_images --output_dir ~/tmp/label_tool/outputs```
+
+    Note that images are removed from the input directory as they are processed. The labelling is complete when there are no images remaining in the input directory.
+
+1) Navigate to the app in your browser.
+
+    The script will print the url used for the webserver (e.g. `http://192.168.1.251:5000`). Navigate to this url on the device you want to use for labelling. I use a touch screen device with a stylus. 
+
+1) Perform labelling. 
+
+    The app will display a random image from the dataset. Draw over the chalk line using the mouse, or touch if using a touchscreen, then click "next".
+
+    If a mistake is made drawing over the line, it can be undone with the "undo" button.
+
+    If you want to exclude an image from the training dataset, click "skip" to move to the next image.
+
+    Continue labelling images until all have been labelled, or you have enough images to train on. 
+
+    <ctrl-c> to kill the app.
+
+1) Save outputs. The labelling results will be saved in the following directory structure:
+
+    ```
+    label_tool/
+    └── outputs
+        ├── images
+        ├── masks
+        └── labels
+    ```
+    
+    Here the `images` directory contains the original source images which were labelled, the `masks` directory contains chalk segmentation masks for each image in `images`, and `labels` contains the same mask represented in the [ultralytics yolo format](https://docs.ultralytics.com/datasets/segment/#ultralytics-yolo-format).
