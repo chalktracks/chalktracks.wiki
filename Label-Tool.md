@@ -6,7 +6,7 @@ https://github.com/user-attachments/assets/9c7b821c-f266-4acc-9cbd-2b938dd8f299
 
 **Video:** demo of the workflow for manually labelling chalk lines with label tool.
 
-Consists of an html page [label_tool.html](https://github.com/chalktracks/chalktracks/blob/main/chalk/label_tool/static/label_tool.html) served by a simple flask app [label_tool.py](https://github.com/chalktracks/chalktracks/blob/main/chalk/label_tool/label_tool.py).
+Consists of an html page [label_tool.html](https://github.com/chalktracks/chalktracks/blob/main/chalk/preprocess/label_tool/templates/label_tool.html) served by a simple flask app [label_tool.py](https://github.com/chalktracks/chalktracks/blob/main/chalk/preprocess/label_tool/templates/label_tool.html).
 
 The user can quickly draw chalk line labels directly on top of the source image with a touch screen interface.
 
@@ -44,9 +44,7 @@ The process for labelling a dataset with label_tool is as follows:
 
 1) Run label tool specifying input and output directories:
 
-    ```python -m chalk.label_tool --source_image_dir ~/tmp/label_tool/source_images --output_dir ~/tmp/label_tool/outputs```
-
-    Note that images are removed from the input directory as they are processed. The labelling is complete when there are no images remaining in the input directory.
+    ```chalk label_tool ~/tmp/label_tool/source_images ~/tmp/label_tool/outputs```
 
 1) Navigate to the app in your browser.
 
@@ -54,9 +52,9 @@ The process for labelling a dataset with label_tool is as follows:
 
 1) Perform labelling. 
 
-    The app will display a random image from the dataset. Draw over the chalk line using the mouse, or touch if using a touchscreen, then click "next".
+    The app will display a random image from the dataset. Draw over the chalk line using the mouse, or touch if using a touchscreen. If other classes are present (eg road signs), select the relevant class from the drop down and label in the same way. Then click "next".
 
-    If a mistake is made drawing over the line, it can be undone with the "undo" button.
+    If a mistake is made when labelling, it can be undone with the "undo" button.
 
     If you want to exclude an image from the training dataset, click "skip" to move to the next image.
 
