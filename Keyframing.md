@@ -52,5 +52,5 @@ chalk similarity_filter --ssim-threshold 0.5 --image-dir data/sequences/sequence
 
 ## Source
 
-The keyframing source code is stored [here](https://github.com/chalktracks/chalktracks/blob/main/chalk/key_frame.py)
+The keyframing source code is stored [here](https://github.com/chalktracks/chalktracks/blob/main/chalk/preprocess/similarity_filter.py)
 
