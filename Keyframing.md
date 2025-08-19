@@ -25,22 +25,29 @@ The general effect is that frames are rejected while the robot is stationary, an
 
 ## Usage
 
-The keyframe tool usage is as follows:
+The keyframe tool is available under the `chalk similarity_filter` subcommand. Usage is as follows:
 
 ```
-$ python -m chalk.key_frame -h
-usage: key_frame.py [-h] --source_image_dir SOURCE_IMAGE_DIR --output_image_dir OUTPUT_IMAGE_DIR [--visualise]
+$ chalk similarity_filter -h
+usage: chalk similarity_filter [-h] --ssim-threshold SSIM_THRESHOLD --image-dir IMAGE_DIR [--visualise] [--dry-run]
+
+Filter images based on structural similarity to reduce dataset size by removing
+    near-duplicate frames. Uses SSIM to compare consecutive images and removes non-keyframes in place.
 
 options:
   -h, --help            show this help message and exit
-  --source_image_dir SOURCE_IMAGE_DIR
-  --output_image_dir OUTPUT_IMAGE_DIR
-  --visualise           Plot keyframes and ssim metric while processing
+  --ssim-threshold SSIM_THRESHOLD
+                        Reject frames with SSIM value higher than this threshold (0.0-1.0)
+  --image-dir IMAGE_DIR
+                        Directory containing images to filter
+  --visualise           Plot keyframes and SSIM metric while processing
+  --dry-run             Show what would be removed without actually deleting files
+
 ```
 
 For example, to run on a short test dataset, with visualisation enabled:
 ```
-python -m chalk.key_frame --source_image_dir datasets/test_driveway/0_raw_images/ --output_image_dir /tmp/1_keyframes --visualise
+chalk similarity_filter --ssim-threshold 0.5 --image-dir data/sequences/sequence_0/1_keyframes/ --dry-run --visualise
 ```
 
 ## Source
